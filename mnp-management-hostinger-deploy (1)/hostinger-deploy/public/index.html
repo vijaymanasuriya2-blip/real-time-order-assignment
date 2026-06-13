@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>MNP Management System</title>
+    <meta name="description" content="MNP Management System — built on Replit. Update this description to reflect the app." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="MNP Management System" />
+    <meta property="og:description" content="MNP Management System — built on Replit. Update this description to reflect the app." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MNP Management System" />
+    <meta name="twitter:description" content="MNP Management System — built on Replit. Update this description to reflect the app." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="/assets/index-NUr1lxxw.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SHhttL_l.css">
+
+    <!-- Admin logout overlay — injected so we can add a logout button without modifying the built SPA -->
+    <style>
+      #admin-logout-overlay {
+        position: fixed;
+        top: 12px;
+        right: 16px;
+        z-index: 99999;
+        display: none;
+      }
+      #admin-logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #1e3a5f, #2563eb);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,.20);
+        transition: opacity .15s;
+      }
+      #admin-logout-btn:hover { opacity: .88; }
+    </style>
+    <script>
+      (function () {
+        const SESSION_KEY = "mnp_admin_session";
+
+        function showLogout() {
+          const overlay = document.getElementById("admin-logout-overlay");
+          if (overlay) overlay.style.display = "block";
+        }
+
+        function doLogout() {
+          localStorage.removeItem(SESSION_KEY);
+          window.location.replace("/admin-login");
+        }
+
+        // Wait for DOM ready
+        document.addEventListener("DOMContentLoaded", function () {
+          try {
+            const raw = localStorage.getItem(SESSION_KEY);
+            if (raw) {
+              const s = JSON.parse(raw);
+              if (s?.user?.role === "admin") showLogout();
+            }
+          } catch {}
+        });
+
+        // Also watch for storage changes (login from another tab, etc.)
+        window.addEventListener("storage", function (e) {
+          if (e.key === SESSION_KEY) {
+            try {
+              const s = e.newValue ? JSON.parse(e.newValue) : null;
+              const overlay = document.getElementById("admin-logout-overlay");
+              if (overlay) overlay.style.display = s?.user?.role === "admin" ? "block" : "none";
+            } catch {}
+          }
+        });
+
+        // Expose logout globally so the SPA's own logout button can also use it
+        window.__mnpAdminLogout = function () {
+          localStorage.removeItem(SESSION_KEY);
+          window.location.replace("/admin-login");
+        };
+
+        // ── Intercept React Router navigation to /admin/login ──────────────
+        // The pre-built SPA routes to /admin/login for admin login. We catch
+        // both hard navigation and client-side pushState to redirect to our
+        // new email OTP page before the old form ever renders.
+        function checkAdminLoginRoute() {
+          const p = window.location.pathname;
+          if (p === "/admin/login" || p === "/admin/login/") {
+            window.location.replace("/admin-login");
+          }
+        }
+
+        // Run immediately on script parse (catches hard navigation)
+        checkAdminLoginRoute();
+
+        // Patch history API to catch React Router client-side navigation
+        const _push = window.history.pushState.bind(window.history);
+        const _replace = window.history.replaceState.bind(window.history);
+        window.history.pushState = function () {
+          _push.apply(window.history, arguments);
+          checkAdminLoginRoute();
+        };
+        window.history.replaceState = function () {
+          _replace.apply(window.history, arguments);
+          checkAdminLoginRoute();
+        };
+        window.addEventListener("popstate", checkAdminLoginRoute);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Floating admin logout button (visible only when admin is logged in) -->
+    <div id="admin-logout-overlay">
+      <button id="admin-logout-btn" onclick="window.__mnpAdminLogout()">
+        🔓 Logout Admin
+      </button>
+    </div>
+  </body>
+</html>

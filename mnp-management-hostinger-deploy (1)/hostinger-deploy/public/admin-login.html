@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>Admin Login — MNP Management System</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .demo-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: linear-gradient(90deg, #7c3aed, #4f46e5);
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 20px;
+      letter-spacing: 0.02em;
+      z-index: 100;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.10);
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 36px;
+      margin-top: 48px;
+    }
+
+    .logo {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 22px; font-weight: 700; color: #fff;
+      letter-spacing: -1px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #1e293b;
+      background: #f8fafc;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+      background: #fff;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .2s, transform .1s, opacity .2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #162d4a, #1d4ed8); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #374151;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .alert.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .alert.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .alert.show { display: block; }
+
+    .otp-section { display: none; }
+    .otp-section.show { display: block; }
+
+    .demo-otp-box {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border: 1.5px dashed #7c3aed;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .demo-otp-box .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #6d28d9;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .demo-otp-box .code {
+      font-size: 32px;
+      font-weight: 700;
+      color: #4c1d95;
+      letter-spacing: 8px;
+    }
+
+    .demo-otp-box .hint {
+      font-size: 11px;
+      color: #7c3aed;
+      margin-top: 4px;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: -12px;
+      margin-bottom: 16px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .lock-icon {
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 16px;
+    }
+
+    .lock-icon span { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">🧪 DEMO MODE — OTP shown on screen. Real email delivery can be enabled later.</div>
+
+  <div class="card">
+    <div class="logo">M</div>
+    <h1>Admin Panel</h1>
+    <p class="subtitle">MNP Management System — Botad District</p>
+
+    <div class="alert error" id="alertError"></div>
+    <div class="alert success" id="alertSuccess"></div>
+
+    <!-- Step 1: Email -->
+    <div id="emailSection">
+      <div class="field">
+        <label for="emailInput">Admin Email Address</label>
+        <input type="email" id="emailInput" placeholder="Enter your admin email" autocomplete="email" />
+      </div>
+      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div class="otp-section" id="otpSection">
+      <div class="demo-otp-box" id="demoOtpBox">
+        <div class="label">🔐 Demo OTP (auto-filled)</div>
+        <div class="code" id="demoOtpCode">------</div>
+        <div class="hint">This box only appears in demo mode</div>
+      </div>
+
+      <div class="field">
+        <label for="otpInput">6-Digit OTP</label>
+        <input type="text" id="otpInput" placeholder="Enter OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+      </div>
+      <div class="timer" id="timerLabel"></div>
+
+      <button class="btn btn-primary" id="verifyBtn" onclick="verifyOtp()">Verify & Login</button>
+      <button class="btn btn-secondary" onclick="resetForm()">← Change Email</button>
+    </div>
+
+    <hr class="divider" />
+    <p class="lock-icon">🔒 Secured — Only <span>vijaymanasuriya1@gmail.com</span> has access</p>
+  </div>
+
+  <script>
+    const SESSION_KEY = "mnp_admin_session";
+    let timerInterval = null;
+
+    // ── On load: redirect if already logged in ──
+    (function checkExisting() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s?.user?.role === "admin") {
+            console.log("[MNP Admin] Active session found — redirecting to dashboard", s.user);
+            window.location.replace("/admin/dashboard");
+          }
+        }
+      } catch (e) {
+        console.warn("[MNP Admin] Session read error, clearing:", e);
+        localStorage.removeItem(SESSION_KEY);
+      }
+    })();
+
+    function showError(msg) {
+      const el = document.getElementById("alertError");
+      el.textContent = msg;
+      el.classList.add("show");
+      document.getElementById("alertSuccess").classList.remove("show");
+    }
+
+    function showSuccess(msg) {
+      const el = document.getElementById("alertSuccess");
+      el.textContent = msg;
+      el.classList.add("show");
+      document.getElementById("alertError").classList.remove("show");
+    }
+
+    function clearAlerts() {
+      document.getElementById("alertError").classList.remove("show");
+      document.getElementById("alertSuccess").classList.remove("show");
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      const label = document.getElementById("timerLabel");
+      let remaining = seconds;
+      label.textContent = `OTP valid for ${remaining}s`;
+      timerInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          label.textContent = "OTP expired — please request a new one.";
+          label.style.color = "#ef4444";
+        } else {
+          label.textContent = `OTP valid for ${remaining}s`;
+        }
+      }, 1000);
+    }
+
+    async function sendOtp() {
+      clearAlerts();
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) { showError("Please enter your email address."); return; }
+
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+
+      try {
+        const res = await fetch("/api/auth/admin/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error || "Failed to send OTP.");
+          btn.disabled = false;
+          btn.textContent = "Send OTP";
+          return;
+        }
+
+        // Show OTP section
+        document.getElementById("emailSection").style.display = "none";
+        document.getElementById("otpSection").classList.add("show");
+
+        if (data.demo && data.demoOtp) {
+          document.getElementById("demoOtpCode").textContent = data.demoOtp;
+          document.getElementById("otpInput").value = data.demoOtp;
+        }
+
+        showSuccess("OTP sent! Enter the 6-digit code below.");
+        startTimer(300);
+      } catch (err) {
+        showError("Network error. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "Send OTP";
+      }
+    }
+
+    async function verifyOtp() {
+      clearAlerts();
+      const email = document.getElementById("emailInput").value.trim();
+      const otp   = document.getElementById("otpInput").value.trim();
+      if (!otp || otp.length !== 6) { showError("Please enter the 6-digit OTP."); return; }
+
+      const btn = document.getElementById("verifyBtn");
+      btn.disabled = true;
+      btn.textContent = "Verifying…";
+
+      try {
+        const res = await fetch("/api/auth/admin/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, otp }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error || "OTP verification failed.");
+          btn.disabled = false;
+          btn.textContent = "Verify & Login";
+          return;
+        }
+
+        // Save session exactly as the SPA expects it
+        const session = { token: data.token, user: data.user };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        console.log("[MNP Admin] Session created:", { user: data.user.name, role: data.user.role, token: data.token.substring(0, 12) + "…" });
+
+        clearInterval(timerInterval);
+        showSuccess("✅ Login successful! Redirecting to Admin Dashboard…");
+
+        console.log("[MNP Admin] Redirecting to /admin/dashboard …");
+        setTimeout(() => { window.location.replace("/admin/dashboard"); }, 1200);
+      } catch (err) {
+        showError("Network error. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "Verify & Login";
+      }
+    }
+
+    function resetForm() {
+      clearAlerts();
+      clearInterval(timerInterval);
+      document.getElementById("emailSection").style.display = "";
+      document.getElementById("otpSection").classList.remove("show");
+      document.getElementById("sendOtpBtn").disabled = false;
+      document.getElementById("sendOtpBtn").textContent = "Send OTP";
+      document.getElementById("otpInput").value = "";
+      document.getElementById("demoOtpCode").textContent = "------";
+      document.getElementById("timerLabel").textContent = "";
+      document.getElementById("timerLabel").style.color = "";
+    }
+
+    // Allow Enter key on OTP input
+    document.getElementById("otpInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyOtp();
+    });
+    document.getElementById("emailInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendOtp();
+    });
+  </script>
+</body>
+</html>

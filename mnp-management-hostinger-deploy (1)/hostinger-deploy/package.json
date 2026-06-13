@@ -1,0 +1,12 @@
+{
+  "name": "mnp-management-system",
+  "version": "1.0.0",
+  "description": "MNP Management System – Botad District, Gujarat",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node start.mjs"
+  }
+}
